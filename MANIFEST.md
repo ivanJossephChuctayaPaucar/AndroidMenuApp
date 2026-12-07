@@ -1,75 +1,75 @@
-# Collaboration Contract
+# Contrato de colaboración
 
-This document defines the collaboration workflow between **Kilo Code**, **OpenCode**, and **Antigravity (agy)** for the **AndroidMenuApp** repository (Gradle project: `MenuLauncher`, package: `com.example.menulauncher`).
+Este documento define el flujo de trabajo colaborativo entre **Kilo Code**, **OpenCode** y **Antigravity (agy)** para el repositorio **AndroidMenuApp** (proyecto Gradle: `MenuLauncher`, paquete: `com.example.menulauncher`).
 
-## Roles & Responsibilities
+## Roles y responsabilidades
 
-- **Kilo Code** — *Programming*: Primary implementation of Android features, UI, and application logic.
-- **OpenCode** — *Programming & Scaffolding*: Feature implementation, project scaffolding, boilerplate, Gradle/test configuration, and unit/instrumentation test authoring.
-- **Antigravity (agy)** — *Review, Fixes, QA & GitHub Publishing*: Reviews changes from Kilo Code and OpenCode, fixes bugs, lint/build issues, or policy violations, runs final QA, and publishes approved changes to GitHub.
+- **Kilo Code** — *Programación*: implementación principal de funcionalidades Android, UI y lógica de la aplicación.
+- **OpenCode** — *Programación y andamiaje*: implementación de funcionalidades, creación de la estructura del proyecto, código base, configuración de Gradle/tests y redacción de pruebas unitarias/de instrumentación.
+- **Antigravity (agy)** — *Revisión, correcciones, QA y publicación en GitHub*: revisa los cambios de Kilo Code y OpenCode, corrige bugs, problemas de lint/build o violaciones de políticas, ejecuta el QA final y publica en GitHub los cambios aprobados.
 
-### Coordination & Handoff
+### Coordinación y traspaso
 
-- Avoid concurrent edits to the same feature or file without explicit task split.
-- Kilo Code and OpenCode implement changes on isolated `feature/*` or `fix/*` branches (or clearly scoped patches) and leave them ready for review.
-- Antigravity reviews the diff, applies any needed corrections, runs the verification gates, merges, and handles all GitHub pushes/releases.
+- Evitar ediciones concurrentes sobre la misma funcionalidad o archivo sin un reparto de tareas explícito.
+- Kilo Code y OpenCode implementan los cambios en ramas aisladas `feature/*` o `fix/*` (o parches claramente delimitados) y los dejan listos para revisión.
+- Antigravity revisa el diff, aplica las correcciones necesarias, ejecuta las barreras de verificación, hace el merge y gestiona todos los push/releases en GitHub.
 
-## Branching & Promotion Workflow
+## Flujo de ramas y promoción
 
-- `main` — Stable, releasable branch. Protected: only Antigravity merges/pushes to `main` after final QA.
-- `dev` — Integration branch for the upcoming release.
-- `feature/*` (and `fix/*`) — Short-lived branches cut from `dev`.
+- `main` — Rama estable y publicable. Protegida: solo Antigravity hace merge/push a `main` tras el QA final.
+- `dev` — Rama de integración para la próxima versión.
+- `feature/*` (y `fix/*`) — Ramas de corta duración creadas a partir de `dev`.
 
-Flow:
-1. Cut `feature/<topic>` or `fix/<topic>` from `dev`.
-2. Kilo Code / OpenCode implement the change and accompanying tests.
-3. Antigravity reviews, corrects any issues, and merges into `dev` once checks pass.
-4. Antigravity performs final integration QA on `dev`, then merges and publishes to `main` (and tags releases on GitHub when applicable).
+Flujo:
+1. Crear `feature/<tema>` o `fix/<tema>` a partir de `dev`.
+2. Kilo Code / OpenCode implementan el cambio y sus tests.
+3. Antigravity revisa, corrige cualquier problema y hace merge a `dev` cuando las comprobaciones pasan.
+4. Antigravity realiza el QA de integración final en `dev`, luego hace merge y publica en `main` (y etiqueta releases en GitHub cuando corresponda).
 
-## Toolchain & Build Environment (GitHub Actions CI)
+## Toolchain y entorno de compilación (GitHub Actions CI)
 
-> **IMPORTANT**: The local development workspace runs on an Android device without JDK, Gradle, or the Android SDK installed. **Do NOT attempt to compile or run Gradle locally on the Android host.** All Android builds, unit tests, lint checks, and APK packaging run remotely in **GitHub Actions** ([`.github/workflows/android.yml`](.github/workflows/android.yml)).
+> **IMPORTANTE**: El espacio de trabajo local de desarrollo se ejecuta en un dispositivo Android sin JDK, Gradle ni el SDK de Android instalados. **NO intentes compilar ni ejecutar Gradle localmente en el host Android.** Todas las compilaciones Android, pruebas unitarias, comprobaciones de lint y empaquetado del APK se ejecutan de forma remota en **GitHub Actions** ([`.github/workflows/android.yml`](.github/workflows/android.yml)).
 
-Current project configuration (`build.gradle`, `app/build.gradle`, `settings.gradle`, `gradle.properties`):
+Configuración actual del proyecto (`build.gradle`, `app/build.gradle`, `settings.gradle`, `gradle.properties`):
 - **AGP**: `8.2.0` | **Kotlin**: `1.9.20` | **Gradle (CI)**: `8.2`
 - **SDK**: `compileSdk 34`, `targetSdk 34`, `minSdk 21`
-- **JVM compatibility**: `1.8` (GitHub Actions runs JDK 17 for AGP 8.2 builds)
-- **App version**: `1.3` (`versionCode 4`)
+- **Compatibilidad JVM**: `1.8` (GitHub Actions usa JDK 17 para las compilaciones con AGP 8.2)
+- **Versión de la app**: `1.3` (`versionCode 4`)
 
-Standard CI Gradle tasks executed in GitHub Actions (`ubuntu-latest`):
-- `gradle assembleDebug` (or `./gradlew assembleDebug` when wrapper is present) — Build debug APK (uploaded as `app-debug-apk` artifact).
-- `gradle test` — Run JVM unit tests.
-- `gradle lint` — Run Android Lint checks.
-- On `v*` tags, a `release` job publishes the debug APK to a GitHub Release for direct download (personal sideloading; no Play Store release).
+Tareas Gradle estándar del CI ejecutadas en GitHub Actions (`ubuntu-latest`):
+- `gradle assembleDebug` (o `./gradlew assembleDebug` cuando existe el wrapper) — Compila el APK debug (se sube como artifact `app-debug-apk`).
+- `gradle test` — Ejecuta las pruebas unitarias de JVM.
+- `gradle lint` — Ejecuta las comprobaciones de Android Lint.
+- Con tags `v*`, un job `release` publica el APK debug en un GitHub Release para descarga directa (instalación manual personal; sin publicación en Play Store).
 
-## Secrets & Git Hygiene Policy
+## Política de secretos e higiene de Git
 
-- Never commit secrets, API keys, tokens, `local.properties`, `secrets.properties`, or release keystores (`*.jks`, `*.keystore`).
-- Store credentials in environment variables or a local gitignored `secrets.properties`.
-- Maintain a non-secret `secrets.properties.example` when new keys are introduced.
-- Keep `.gitignore` updated (`secrets.properties`, `local.properties`, `.gradle/`, `build/`, `*.jks`, `*.keystore`) before committing or pushing.
-- Rotate any accidentally exposed credential immediately and clean Git history before publishing.
+- Nunca hacer commit de secretos, claves de API, tokens, `local.properties`, `secrets.properties` ni keystores de release (`*.jks`, `*.keystore`).
+- Guardar las credenciales en variables de entorno o en un `secrets.properties` local incluido en `.gitignore`.
+- Mantener un `secrets.properties.example` sin secretos cuando se introduzcan nuevas claves.
+- Mantener `.gitignore` actualizado (`secrets.properties`, `local.properties`, `.gradle/`, `build/`, `*.jks`, `*.keystore`) antes de hacer commit o push.
+- Rotar de inmediato cualquier credencial expuesta accidentalmente y limpiar el historial de Git antes de publicar.
 
-## Quality Gates Before Merge to `main` / Release
+## Barreras de calidad antes del merge a `main` / release
 
-Before Antigravity merges to `dev`/`main` or publishes a release on GitHub:
-- The **Android CI** GitHub Actions workflow passes on the branch/PR:
-  - `assembleDebug` completes without errors and produces `app-debug.apk`.
-  - `test` passes with zero failures.
-  - `lint` passes with zero errors.
-- Feature and bug-fix changes include accompanying unit tests when applicable.
-- No untracked secrets or unreviewed artifacts are staged.
+Antes de que Antigravity haga merge a `dev`/`main` o publique un release en GitHub:
+- El workflow **Android CI** de GitHub Actions pasa en la rama/PR:
+  - `assembleDebug` termina sin errores y produce `app-debug.apk`.
+  - `test` pasa con cero fallos.
+  - `lint` pasa con cero errores.
+- Los cambios de funcionalidades y correcciones de bugs incluyen sus pruebas unitarias cuando aplique.
+- No hay secretos sin trackear ni artefactos sin revisar en el staging.
 
-## Bootstrap Status & Remaining Items
+## Estado de arranque y tareas pendientes
 
-Completed:
-- Git repository initialized (`main`), `.gitignore` configured, and GitHub remote `origin` (`ivanJossephChuctayaPaucar/AndroidMenuApp`) connected.
-- GitHub Actions CI workflow added at `.github/workflows/android.yml` (runs `assembleDebug`, `test`, `lint`, and uploads `app-debug-apk`), now with `concurrency`, read-only default permissions, job timeouts, and a tag-triggered GitHub Release job.
-- `android.useAndroidX=true` added to `gradle.properties`, `app/proguard-rules.pro` created, and launcher icon resource added.
-- `junit` dependency and `MenuTargetsTest` cover candidate ordering, alias selection, and list integrity.
-- When every component is blocked, the app falls back to the dialer code `*#*#4636#*#*` and logs each failed candidate with `Log.w` for `adb logcat` diagnostics.
-- Static App Shortcuts (`RadioInfoAlias` / `TestingMenuAlias`) open the radio info or testing menu directly.
+Completado:
+- Repositorio Git inicializado (`main`), `.gitignore` configurado y remoto de GitHub `origin` (`ivanJossephChuctayaPaucar/AndroidMenuApp`) conectado.
+- Workflow de GitHub Actions CI añadido en `.github/workflows/android.yml` (ejecuta `assembleDebug`, `test`, `lint` y sube `app-debug-apk`), ahora con `concurrency`, permisos de solo lectura por defecto, timeouts por job y un job de GitHub Release disparado por tag.
+- `android.useAndroidX=true` añadido en `gradle.properties`, `app/proguard-rules.pro` creado y recurso de icono de launcher añadido.
+- Dependencia `junit` y `MenuTargetsTest` cubren el orden de candidatos, la selección por alias y la integridad de las listas.
+- Cuando todos los componentes están bloqueados, la app recurre al código de marcado `*#*#4636#*#*` y registra cada candidato fallido con `Log.w` para diagnóstico vía `adb logcat`.
+- Los atajos estáticos de la app (`RadioInfoAlias` / `TestingMenuAlias`) abren directamente la información de radio o el menú de pruebas.
 
-Remaining (optional):
-- Commit the Gradle Wrapper (`./gradlew` and `gradle/wrapper/`) only if local builds become necessary; CI pins Gradle `8.2` via `gradle/actions/setup-gradle@v4`.
-- Create the `dev` integration branch from `main` for feature work.
+Pendiente (opcional):
+- Hacer commit del Gradle Wrapper (`./gradlew` y `gradle/wrapper/`) solo si se vuelven necesarias las compilaciones locales; el CI fija Gradle `8.2` mediante `gradle/actions/setup-gradle@v4`.
+- Crear la rama de integración `dev` a partir de `main` para el trabajo por funcionalidades.
