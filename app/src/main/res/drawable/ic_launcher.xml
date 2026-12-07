@@ -1,13 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp"
-    android:height="48dp"
-    android:viewportWidth="48"
-    android:viewportHeight="48">
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer dark frame -->
     <path
-        android:fillColor="#1976D2"
-        android:pathData="M24,4C12.95,4 4,12.95 4,24s8.95,20 20,20 20,-8.95 20,-20S35.05,4 24,4z" />
+        android:fillColor="#0F172A"
+        android:pathData="M24,8 L84,8 Q100,8 100,24 L100,84 Q100,100 84,100 L24,100 Q8,100 8,84 L8,24 Q8,8 24,8 Z" />
+    <!-- Inner deep cyan/blue badge -->
+    <path
+        android:fillColor="#0369A1"
+        android:pathData="M26,12 L82,12 Q96,12 96,26 L96,82 Q96,96 82,96 L26,96 Q12,96 12,82 L12,26 Q12,12 26,12 Z" />
+    <!-- Ascending cellular signal bars -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M14,17h20v3H14zM14,22.5h20v3H14zM14,28h20v3H14z" />
+        android:pathData="M24,68 L34,68 L34,82 L24,82 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,56 L50,56 L50,82 L40,82 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M56,42 L66,42 L66,82 L56,82 Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M72,26 L82,26 L82,82 L72,82 Z" />
+    <!-- Speed / force-LTE bolt accent -->
+    <path
+        android:fillColor="#FACC15"
+        android:pathData="M39,22 L25,41 L35,41 L31,56 L47,36 L37,36 Z" />
 </vector>

@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Menu Launcher</string>
-    <string name="title_launcher">Acceso directo al menú de red</string>
-    <string name="btn_open_radio_info">Abrir Info del Teléfono (4G/LTE)</string>
-    <string name="btn_open_testing">Abrir Menú de Pruebas</string>
-    <string name="status_ready">Listo para abrir el menú oculto directamente.</string>
+    <string name="error_blocked">Este dispositivo bloqueó el acceso directo a Información del teléfono.</string>
 </resources>

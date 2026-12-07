@@ -1,11 +1,8 @@
 package com.example.menulauncher
 
-import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
@@ -29,45 +26,26 @@ object MenuTargets {
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var tvStatus: TextView
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        tvStatus = findViewById(R.id.tvStatus)
-
-        findViewById<Button>(R.id.btnOpenRadioInfo).setOnClickListener {
-            launchDirectMenu(MenuTargets.radioInfoComponents)
+        if (!launchDirectMenu(MenuTargets.allDirectComponents())) {
+            Toast.makeText(this, getString(R.string.error_blocked), Toast.LENGTH_LONG).show()
         }
-        findViewById<Button>(R.id.btnOpenTesting).setOnClickListener {
-            launchDirectMenu(MenuTargets.testingMenuComponents)
-        }
-
-        launchDirectMenu(MenuTargets.allDirectComponents())
+        finish()
     }
 
-    private fun launchDirectMenu(targets: List<Pair<String, String>>) {
-        val errors = mutableListOf<String>()
+    private fun launchDirectMenu(targets: List<Pair<String, String>>): Boolean {
         for ((pkg, cls) in targets) {
             val intent = Intent(Intent.ACTION_MAIN).apply {
                 component = ComponentName(pkg, cls)
             }
             try {
                 startActivity(intent)
-                tvStatus.text = "Abierto: $cls"
-                return
-            } catch (e: SecurityException) {
-                errors.add("$cls: bloqueado por el sistema (SecurityException)")
-            } catch (e: ActivityNotFoundException) {
-                errors.add("$cls: no encontrado")
-            } catch (e: Exception) {
-                errors.add("$cls: ${e.javaClass.simpleName}")
+                return true
+            } catch (_: Exception) {
+                // Try the next candidate component
             }
         }
-
-        val summary = "No se pudo abrir directamente sin marcador.\n" + errors.joinToString("\n")
-        tvStatus.text = summary
-        Toast.makeText(this, "Este dispositivo bloqueó el acceso directo al menú oculto", Toast.LENGTH_LONG).show()
+        return false
     }
 }
