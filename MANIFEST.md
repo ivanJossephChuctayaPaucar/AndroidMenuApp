@@ -26,18 +26,20 @@ Flow:
 3. Antigravity reviews, corrects any issues, and merges into `dev` once checks pass.
 4. Antigravity performs final integration QA on `dev`, then merges and publishes to `main` (and tags releases on GitHub when applicable).
 
-## Toolchain & Build Commands
+## Toolchain & Build Environment (GitHub Actions CI)
 
-Current project configuration (`build.gradle`, `app/build.gradle`, `settings.gradle`):
-- **AGP**: `8.2.0` | **Kotlin**: `1.9.20`
+> **IMPORTANT**: The local development workspace runs on an Android device without JDK, Gradle, or the Android SDK installed. **Do NOT attempt to compile or run Gradle locally on the Android host.** All Android builds, unit tests, lint checks, and APK packaging run remotely in **GitHub Actions** ([`.github/workflows/android.yml`](.github/workflows/android.yml)).
+
+Current project configuration (`build.gradle`, `app/build.gradle`, `settings.gradle`, `gradle.properties`):
+- **AGP**: `8.2.0` | **Kotlin**: `1.9.20` | **Gradle (CI)**: `8.2`
 - **SDK**: `compileSdk 34`, `targetSdk 34`, `minSdk 21`
-- **JVM compatibility**: `1.8` (use JDK 17 to run AGP 8.2 builds)
+- **JVM compatibility**: `1.8` (GitHub Actions runs JDK 17 for AGP 8.2 builds)
 
-Standard Gradle commands (via Gradle Wrapper):
-- `./gradlew assembleDebug` — Build debug APK.
-- `./gradlew test` — Run JVM unit tests.
-- `./gradlew lint` — Run Android Lint checks.
-- `./gradlew assembleRelease` — Build release artifact (requires local signing config).
+Standard CI Gradle tasks executed in GitHub Actions (`ubuntu-latest`):
+- `gradle assembleDebug` (or `./gradlew assembleDebug` when wrapper is present) — Build debug APK (uploaded as `app-debug-apk` artifact).
+- `gradle test` — Run JVM unit tests.
+- `gradle lint` — Run Android Lint checks.
+- `gradle assembleRelease` — Build release artifact (only when release signing is configured via GitHub Secrets).
 
 ## Secrets & Git Hygiene Policy
 
@@ -47,19 +49,24 @@ Standard Gradle commands (via Gradle Wrapper):
 - Keep `.gitignore` updated (`secrets.properties`, `local.properties`, `.gradle/`, `build/`, `*.jks`, `*.keystore`) before committing or pushing.
 - Rotate any accidentally exposed credential immediately and clean Git history before publishing.
 
-## Quality Gates Before Push to GitHub
+## Quality Gates Before Merge to `main` / Release
 
-Before Antigravity merges to `dev`/`main` or publishes to GitHub:
-- `./gradlew assembleDebug` completes without errors.
-- `./gradlew test` passes with zero failures.
-- `./gradlew lint` passes with zero errors.
-- Feature and bug-fix changes include accompanying tests.
+Before Antigravity merges to `dev`/`main` or publishes a release on GitHub:
+- The **Android CI** GitHub Actions workflow passes on the branch/PR:
+  - `assembleDebug` completes without errors and produces `app-debug.apk`.
+  - `test` passes with zero failures.
+  - `lint` passes with zero errors.
+- Feature and bug-fix changes include accompanying unit tests when applicable.
 - No untracked secrets or unreviewed artifacts are staged.
 
-## Bootstrap Checklist (Current Repo Gaps)
+## Bootstrap Status & Remaining Items
 
-Before automated CI/QA and GitHub publishing can run on this workspace, the following baseline items still need to be added/configured:
-- Initialize Git (`git init`), add `.gitignore`, and configure the GitHub remote repository.
-- Generate and commit the Gradle Wrapper (`./gradlew` and `gradle/wrapper/`).
-- Add `app/proguard-rules.pro` (referenced in `app/build.gradle`).
-- Add unit-test dependencies (`junit`, etc.) in `app/build.gradle` and create `app/src/test/`.
+Completed:
+- Git repository initialized (`main`), `.gitignore` configured, and GitHub remote `origin` (`ivanJossephChuctayaPaucar/AndroidMenuApp`) connected.
+- GitHub Actions CI workflow added at `.github/workflows/android.yml` (runs `assembleDebug`, `test`, `lint`, and uploads `app-debug-apk`).
+- `android.useAndroidX=true` added to `gradle.properties`, `app/proguard-rules.pro` created, and launcher icon resource added.
+
+Remaining (optional / next tasks for OpenCode & Kilo Code):
+- Add unit-test dependencies (`junit`, etc.) in `app/build.gradle` and create `app/src/test/` tests.
+- Optionally commit the Gradle Wrapper (`./gradlew` and `gradle/wrapper/`) if desired; CI currently uses Gradle `8.2` via `gradle/actions/setup-gradle@v4` when `./gradlew` is absent.
+- Create the `dev` integration branch from `main` for feature work.
