@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher"
+        android:shortcutDisabledMessage="@string/shortcut_disabled"
+        android:shortcutId="radio_info"
+        android:shortcutLongLabel="@string/shortcut_radio_long"
+        android:shortcutShortLabel="@string/shortcut_radio_short">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetClass="com.example.menulauncher.RadioInfoAlias"
+            android:targetPackage="com.example.menulauncher" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher"
+        android:shortcutDisabledMessage="@string/shortcut_disabled"
+        android:shortcutId="testing_menu"
+        android:shortcutLongLabel="@string/shortcut_testing_long"
+        android:shortcutShortLabel="@string/shortcut_testing_short">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetClass="com.example.menulauncher.TestingMenuAlias"
+            android:targetPackage="com.example.menulauncher" />
+    </shortcut>
+</shortcuts>

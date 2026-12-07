@@ -34,12 +34,13 @@ Current project configuration (`build.gradle`, `app/build.gradle`, `settings.gra
 - **AGP**: `8.2.0` | **Kotlin**: `1.9.20` | **Gradle (CI)**: `8.2`
 - **SDK**: `compileSdk 34`, `targetSdk 34`, `minSdk 21`
 - **JVM compatibility**: `1.8` (GitHub Actions runs JDK 17 for AGP 8.2 builds)
+- **App version**: `1.3` (`versionCode 4`)
 
 Standard CI Gradle tasks executed in GitHub Actions (`ubuntu-latest`):
 - `gradle assembleDebug` (or `./gradlew assembleDebug` when wrapper is present) — Build debug APK (uploaded as `app-debug-apk` artifact).
 - `gradle test` — Run JVM unit tests.
 - `gradle lint` — Run Android Lint checks.
-- `gradle assembleRelease` — Build release artifact (only when release signing is configured via GitHub Secrets).
+- On `v*` tags, a `release` job publishes the debug APK to a GitHub Release for direct download (personal sideloading; no Play Store release).
 
 ## Secrets & Git Hygiene Policy
 
@@ -63,10 +64,12 @@ Before Antigravity merges to `dev`/`main` or publishes a release on GitHub:
 
 Completed:
 - Git repository initialized (`main`), `.gitignore` configured, and GitHub remote `origin` (`ivanJossephChuctayaPaucar/AndroidMenuApp`) connected.
-- GitHub Actions CI workflow added at `.github/workflows/android.yml` (runs `assembleDebug`, `test`, `lint`, and uploads `app-debug-apk`).
+- GitHub Actions CI workflow added at `.github/workflows/android.yml` (runs `assembleDebug`, `test`, `lint`, and uploads `app-debug-apk`), now with `concurrency`, read-only default permissions, job timeouts, and a tag-triggered GitHub Release job.
 - `android.useAndroidX=true` added to `gradle.properties`, `app/proguard-rules.pro` created, and launcher icon resource added.
+- `junit` dependency and `MenuTargetsTest` cover candidate ordering, alias selection, and list integrity.
+- When every component is blocked, the app falls back to the dialer code `*#*#4636#*#*` and logs each failed candidate with `Log.w` for `adb logcat` diagnostics.
+- Static App Shortcuts (`RadioInfoAlias` / `TestingMenuAlias`) open the radio info or testing menu directly.
 
-Remaining (optional / next tasks for OpenCode & Kilo Code):
-- Add unit-test dependencies (`junit`, etc.) in `app/build.gradle` and create `app/src/test/` tests.
-- Optionally commit the Gradle Wrapper (`./gradlew` and `gradle/wrapper/`) if desired; CI currently uses Gradle `8.2` via `gradle/actions/setup-gradle@v4` when `./gradlew` is absent.
+Remaining (optional):
+- Commit the Gradle Wrapper (`./gradlew` and `gradle/wrapper/`) only if local builds become necessary; CI pins Gradle `8.2` via `gradle/actions/setup-gradle@v4`.
 - Create the `dev` integration branch from `main` for feature work.

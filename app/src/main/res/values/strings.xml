@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Menu Launcher</string>
-    <string name="error_blocked">Este dispositivo bloqueó el acceso directo a Información del teléfono.</string>
+    <string name="error_blocked">Este dispositivo bloqueó el acceso directo. Abre el marcador y marca *#*#4636#*#*.</string>
+    <string name="dial_fallback">Pulsa llamar para abrir la información del teléfono.</string>
+    <string name="shortcut_disabled">Atajo no disponible en este dispositivo.</string>
+    <string name="shortcut_radio_short">Radio</string>
+    <string name="shortcut_radio_long">Información de radio</string>
+    <string name="shortcut_testing_short">Pruebas</string>
+    <string name="shortcut_testing_long">Menú de pruebas</string>
 </resources>
