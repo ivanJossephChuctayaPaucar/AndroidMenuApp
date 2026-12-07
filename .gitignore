@@ -1,0 +1,15 @@
+# Gradle & build outputs
+.gradle/
+build/
+app/build/
+
+# Secrets & local configuration (per MANIFEST.md)
+local.properties
+secrets.properties
+*.jks
+*.keystore
+
+# IDE & OS files
+.idea/
+*.iml
+.DS_Store
